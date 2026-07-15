@@ -42,8 +42,9 @@ services:
         --disable-features=CalculateNativeWinOcclusion
     shm_size: "1gb"
     volumes:
-      # Chromium 的登录态和浏览器配置；不要删除或分享此目录。
-      - ./browser-config:/config
+      # Chromium 的登录态和浏览器配置。
+      # 使用 Docker 命名卷，避开群晖共享目录 ACL 导致的写入失败。
+      - browser-config:/config
     ports:
       - "5800:5800"
     restart: unless-stopped
@@ -59,3 +60,7 @@ services:
       CHROME_DEBUG_URL: http://browser:9222
       DASHBOARD_URL: http://panel:9097/?bootstrap=1
     restart: unless-stopped
+
+# 浏览器登录态和配置的持久化卷。首次启动时自动创建。
+volumes:
+  browser-config:

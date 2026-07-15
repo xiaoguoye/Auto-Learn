@@ -15,7 +15,7 @@ Auto-Learn 是一个自托管学习进度面板与 Chromium 扩展组合。它�
 
 ## Docker 部署
 
-群晖使用时只需下载 [compose.yaml](compose.yaml)，按 [NAS-DEPLOYMENT.md](NAS-DEPLOYMENT.md) 创建一个项目即可。模板已固定为你的群晖端口、UID/GID 和时区，不需要 `.env` 或源码挂载。
+群晖使用时只需下载 [compose.yaml](compose.yaml)，按 [NAS-DEPLOYMENT.md](NAS-DEPLOYMENT.md) 创建一个项目即可。模板已固定为你的群晖端口、UID/GID 和时区，不需要 `.env` 或源码挂载；Chromium 配置使用 Docker 命名卷，避免群晖共享目录 ACL 写入问题。
 
 发布镜像：
 
