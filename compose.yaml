@@ -1,37 +1,38 @@
-name: learning-panel
+# 固定项目名，避免中文目录导致 Docker Compose 无法自动命名。
+name: auto-learn
 
 services:
+  # 学习进度面板：浏览器访问 http://NAS_IP:9097
   panel:
-    image: ${AUTO_LEARN_IMAGE:-varnish1898/auto-learn:latest}
+    image: varnish1898/auto-learn:latest
+    container_name: auto-learn-panel
     environment:
       PORT: "9097"
       LEARNING_PANEL_DATA_FILE: /data/state.json
     volumes:
-      # Keep the panel state outside the image.  The variables also let a
-      # Docker Desktop test use an isolated state directory.
-      - ${PANEL_DATA_DIR:-./data}:/data
+      # 任务、逐视频进度和日志；升级镜像时不会丢失。
+      - ./data:/data
     ports:
-      - "${PANEL_PORT:-9097}:9097"
+      - "9097:9097"
     restart: unless-stopped
-    networks:
-      - learning-panel
 
+  # 容器内 Chromium：浏览器访问 http://NAS_IP:5800。
+  # 首次登录、验证码等操作只在这里手动完成一次。
   browser:
-    image: ${AUTO_LEARN_BROWSER_IMAGE:-varnish1898/auto-learn:browser}
+    image: varnish1898/auto-learn:browser
+    container_name: auto-learn-browser
     depends_on:
       - panel
     environment:
-      USER_ID: "${USER_ID:-1026}"
-      GROUP_ID: "${GROUP_ID:-100}"
-      TZ: "${TZ:-Asia/Hong_Kong}"
-      # The base Chromium image contains no Chinese glyphs by default.
-      # Enable its built-in CJK font installer for the panel and course UI.
+      # 你的群晖部署用户 UID/GID；通常无需改动。
+      USER_ID: "1026"
+      GROUP_ID: "100"
+      TZ: Asia/Shanghai
+      # 安装中文字体，确保课程页面和面板能正常显示中文。
       ENABLE_CJK_FONT: "1"
-      # Kept inside the Docker network.  The bootstrap service uses this only
-      # to open the internal dashboard after Chromium starts or restarts.
+      # 仅供同一 Compose 内的恢复服务使用，不会映射到 NAS 端口。
       CHROMIUM_REMOTE_DEBUGGING: "1"
-      # jlesage/chromium passes this variable directly to the app process.
-      # (CHROME_CLI is not consumed by current image releases.)
+      # 加载镜像内置扩展；后台播放时关闭声音和节流限制。
       CHROMIUM_CUSTOM_ARGS: >-
         --load-extension=/opt/learning-panel-extension
         --autoplay-policy=no-user-gesture-required
@@ -41,17 +42,16 @@ services:
         --disable-features=CalculateNativeWinOcclusion
     shm_size: "1gb"
     volumes:
-      # /config is owned and initialized by the Chromium image.  The extension
-      # is bundled inside the published browser image.
-      - ${BROWSER_CONFIG_DIR:-./browser-config}:/config
+      # Chromium 的登录态和浏览器配置；不要删除或分享此目录。
+      - ./browser-config:/config
     ports:
-      - "${BROWSER_WEB_PORT:-5800}:5800"
+      - "5800:5800"
     restart: unless-stopped
-    networks:
-      - learning-panel
 
+  # 浏览器意外重启后，恢复面板、学习页和当前未完成的视频。
   browser-bootstrap:
-    image: ${AUTO_LEARN_IMAGE:-varnish1898/auto-learn:latest}
+    image: varnish1898/auto-learn:latest
+    container_name: auto-learn-bootstrap
     depends_on:
       - browser
     command: ["node", "src/browser-bootstrap.js"]
@@ -59,9 +59,3 @@ services:
       CHROME_DEBUG_URL: http://browser:9222
       DASHBOARD_URL: http://panel:9097/?bootstrap=1
     restart: unless-stopped
-    networks:
-      - learning-panel
-
-networks:
-  learning-panel:
-    name: learning-panel

@@ -15,6 +15,8 @@ Auto-Learn 是一个自托管学习进度面板与 Chromium 扩展组合。它�
 
 ## Docker 部署
 
+群晖使用时只需下载 [compose.yaml](compose.yaml)，按 [NAS-DEPLOYMENT.md](NAS-DEPLOYMENT.md) 创建一个项目即可。模板已固定为你的群晖端口、UID/GID 和时区，不需要 `.env` 或源码挂载。
+
 发布镜像：
 
 ```text
@@ -22,14 +24,7 @@ varnish1898/auto-learn:latest
 varnish1898/auto-learn:browser
 ```
 
-下载 [compose.yaml](compose.yaml) 和 [.env.example](.env.example)，复制 `.env.example` 为 `.env` 后运行：
-
-```sh
-docker compose pull
-docker compose up -d
-```
-
-面板默认地址为 `http://NAS_IP:9097`，容器 Chromium 的 noVNC 地址为 `http://NAS_IP:5800`。在容器浏览器内打开 `http://panel:9097`，填写学习页并开始任务。完整说明见 [NAS-DEPLOYMENT.md](NAS-DEPLOYMENT.md)。
+面板地址为 `http://NAS_IP:9097`，容器 Chromium 地址为 `http://NAS_IP:5800`。在容器浏览器内打开 `http://panel:9097`，填写学习页并开始任务。
 
 ## 本地开发
 
