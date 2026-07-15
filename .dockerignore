@@ -1,0 +1,12 @@
+.git/
+.agents/
+.codex/
+.env
+data/
+data-docker-test/
+browser-config/
+browser-config-docker-test/
+node_modules/
+*.log
+*.md
+start-panel.cmd

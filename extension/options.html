@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>学习面板桥接设置</title>
+    <style>
+      body { width: 360px; margin: 0; padding: 20px; color: #eaf5f2; background: #10201e; font: 14px/1.5 system-ui, "Microsoft YaHei", sans-serif; }
+      label { display: grid; gap: 6px; }
+      input { border: 1px solid #39615b; border-radius: 7px; padding: 8px; color: inherit; background: #091412; }
+      button { margin-top: 12px; border: 0; border-radius: 7px; padding: 9px 12px; color: #072018; background: #63e6be; font-weight: 700; cursor: pointer; }
+      p { color: #a8c0bb; }
+      #saved { min-height: 1.5em; color: #63e6be; }
+    </style>
+  </head>
+  <body>
+    <h1>学习面板桥接</h1>
+    <p>本机运行时保留默认地址即可；之后在同一 Docker 网络中部署时改为 http://panel:9097。</p>
+    <label>面板地址
+      <input id="dashboard-url" type="url" placeholder="http://127.0.0.1:9097">
+    </label>
+    <button id="save">保存</button>
+    <p id="saved"></p>
+    <script src="options.js"></script>
+  </body>
+</html>

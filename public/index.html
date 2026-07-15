@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>学习控制台</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/">
+          <span class="brand-mark">▶</span>
+          <span>学习控制台<small>LOCAL CONTROL</small></span>
+        </a>
+        <nav aria-label="主导航">
+          <button class="nav-item active" data-screen="control" type="button">控制台</button>
+          <button class="nav-item" data-screen="logs" type="button">运行日志 <span id="log-count"></span></button>
+        </nav>
+        <div class="sidebar-note">
+          <span id="server-dot"></span>
+          <p id="server-state">正在连接面板</p>
+          <small>仅记录可观察状态，不保存账号、密码或 Cookie。</small>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">LEARNING AUTOMATION</p>
+            <h1 id="page-title">当前学习任务</h1>
+          </div>
+          <button id="refresh" class="icon-button" type="button" title="刷新数据">刷新</button>
+        </header>
+
+        <section id="control-screen" class="screen active">
+          <div id="empty-course" class="empty-state card hidden">
+            <p class="eyebrow">开始使用</p>
+            <h2>设置学习页面</h2>
+            <p>填写学习页面后点“开始自动化”。若尚未登录，面板会提示你登录；扩展读到目录后自动开始。</p>
+            <form id="course-form">
+              <label>学习页面<input name="url" type="url" placeholder="https://example.com/learning" required></label>
+              <label>任务名称（可选）<input name="name" type="text" placeholder="例如：继续教育"></label>
+              <button class="primary" type="submit">开始自动化</button>
+            </form>
+          </div>
+
+          <div id="course-view" class="hidden">
+            <section class="task-card card">
+              <div class="task-heading">
+                <div>
+                  <p class="eyebrow">当前任务</p>
+                  <h2 id="course-name"></h2>
+                  <a id="course-url" class="course-url" target="_blank" rel="noreferrer"></a>
+                </div>
+                <span id="course-status" class="status"></span>
+              </div>
+              <form id="course-edit-form" class="course-config">
+                <label>学习页面<input id="course-edit-url" name="url" type="url" required></label>
+                <label>任务名称<input id="course-edit-name" name="name" type="text" placeholder="可选"></label>
+                <button type="submit">保存页面</button>
+              </form>
+              <div class="task-actions">
+                <a id="open-course" class="button-link" target="_blank" rel="noreferrer">打开学习页</a>
+                <button id="run-queue" class="primary" type="button">开始自动化</button>
+                <button id="pause-queue" type="button">暂停</button>
+                <button id="clear-progress" class="subtle" type="button">清除本地记录</button>
+                <button id="remove-course" class="danger" type="button">移除任务</button>
+              </div>
+              <p id="course-alert" class="alert hidden"></p>
+            </section>
+
+            <div class="grid">
+              <section class="card progress-card">
+                <div class="card-title"><span>总学习进度 <strong id="overall-progress">--</strong></span><span id="extension-state" class="connection-state"></span></div>
+                <h3 id="playing-title">等待播放器状态</h3>
+                <div class="time-row"><span>当前视频学习进度</span><span id="platform-progress">等待课程主页回传</span></div>
+                <div class="progress-track"><i id="playback-bar"></i></div>
+                <p id="playback-detail" class="muted">以课程主页显示的“学习进度”为准。</p>
+                <div class="time-row playback-check"><span>播放器核验</span><span><b id="current-time">--:--</b> / <b id="duration">--:--</b></span></div>
+              </section>
+
+              <section class="card metrics-card">
+                <div class="card-title">队列进度</div>
+                <dl>
+                  <div><dt>目录视频</dt><dd id="metric-total">0</dd></div>
+                  <div><dt>页面已 100%</dt><dd id="metric-skipped">0</dd></div>
+                  <div><dt>自然播完</dt><dd id="metric-watched">0</dd></div>
+                  <div><dt>待处理</dt><dd id="metric-remaining">0</dd></div>
+                </dl>
+                <p id="queue-detail" class="muted">等待目录同步。</p>
+              </section>
+            </div>
+
+            <section id="queue-card" class="card queue-card" hidden>
+              <div class="card-title">
+                <span>队列明细</span>
+                <span id="queue-summary" class="muted"></span>
+              </div>
+              <div id="queue-list" class="queue-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="logs-screen" class="screen">
+          <section class="card logs-card">
+            <div class="logs-heading">
+              <div>
+                <p class="eyebrow">独立模块</p>
+                <h2>运行日志</h2>
+              </div>
+              <div>
+                <button id="refresh-logs" type="button">刷新</button>
+                <button id="clear-logs" class="subtle" type="button">清空日志</button>
+              </div>
+            </div>
+            <div id="logs-list" class="logs-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

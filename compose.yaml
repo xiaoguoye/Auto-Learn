@@ -1,0 +1,67 @@
+name: learning-panel
+
+services:
+  panel:
+    image: ${AUTO_LEARN_IMAGE:-varnish1898/auto-learn:latest}
+    environment:
+      PORT: "9097"
+      LEARNING_PANEL_DATA_FILE: /data/state.json
+    volumes:
+      # Keep the panel state outside the image.  The variables also let a
+      # Docker Desktop test use an isolated state directory.
+      - ${PANEL_DATA_DIR:-./data}:/data
+    ports:
+      - "${PANEL_PORT:-9097}:9097"
+    restart: unless-stopped
+    networks:
+      - learning-panel
+
+  browser:
+    image: ${AUTO_LEARN_BROWSER_IMAGE:-varnish1898/auto-learn:browser}
+    depends_on:
+      - panel
+    environment:
+      USER_ID: "${USER_ID:-1026}"
+      GROUP_ID: "${GROUP_ID:-100}"
+      TZ: "${TZ:-Asia/Hong_Kong}"
+      # The base Chromium image contains no Chinese glyphs by default.
+      # Enable its built-in CJK font installer for the panel and course UI.
+      ENABLE_CJK_FONT: "1"
+      # Kept inside the Docker network.  The bootstrap service uses this only
+      # to open the internal dashboard after Chromium starts or restarts.
+      CHROMIUM_REMOTE_DEBUGGING: "1"
+      # jlesage/chromium passes this variable directly to the app process.
+      # (CHROME_CLI is not consumed by current image releases.)
+      CHROMIUM_CUSTOM_ARGS: >-
+        --load-extension=/opt/learning-panel-extension
+        --autoplay-policy=no-user-gesture-required
+        --disable-background-timer-throttling
+        --disable-backgrounding-occluded-windows
+        --disable-renderer-backgrounding
+        --disable-features=CalculateNativeWinOcclusion
+    shm_size: "1gb"
+    volumes:
+      # /config is owned and initialized by the Chromium image.  The extension
+      # is bundled inside the published browser image.
+      - ${BROWSER_CONFIG_DIR:-./browser-config}:/config
+    ports:
+      - "${BROWSER_WEB_PORT:-5800}:5800"
+    restart: unless-stopped
+    networks:
+      - learning-panel
+
+  browser-bootstrap:
+    image: ${AUTO_LEARN_IMAGE:-varnish1898/auto-learn:latest}
+    depends_on:
+      - browser
+    command: ["node", "src/browser-bootstrap.js"]
+    environment:
+      CHROME_DEBUG_URL: http://browser:9222
+      DASHBOARD_URL: http://panel:9097/?bootstrap=1
+    restart: unless-stopped
+    networks:
+      - learning-panel
+
+networks:
+  learning-panel:
+    name: learning-panel

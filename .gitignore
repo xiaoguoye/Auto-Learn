@@ -1,0 +1,10 @@
+data/
+data-docker-test/
+browser-config/
+browser-config-docker-test/
+.codex/
+.agents/
+.env
+ahnyjy-course-autoplay-handoff.md
+*.log
+.DS_Store
